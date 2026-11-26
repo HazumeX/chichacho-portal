@@ -1,0 +1,44 @@
+{% extends 'portal/base.html' %}
+{% block title %}Welcome — ChiChaCho Academy Portal{% endblock %}
+{% block body %}
+<div class="welcome-layout">
+  <header class="welcome-header">
+    <div class="welcome-brand">
+      <span class="brand-badge">C</span>
+      <div>
+        <div class="welcome-brand-title">ChiChaCho Academy</div>
+        <div class="welcome-brand-sub">Excellence in Education Since 1998</div>
+      </div>
+    </div>
+    <div class="welcome-ay">Academic Year 2026–2027</div>
+  </header>
+
+  <main class="welcome-main">
+    <h1 class="welcome-title">Welcome to the<br>ChiChaCho Academy Portal</h1>
+    <p class="welcome-subtitle">
+      Access your academic records, schedules, and school updates.<br>
+      Select your portal to continue.
+    </p>
+
+    <div class="portal-cards-grid">
+      <a href="{% url 'student_login' %}" class="portal-entry-card">
+        <div class="portal-card-icon" aria-hidden="true">🎓</div>
+        <h2>Student Portal</h2>
+        <p>View your grades, schedule, and announcements. Track your academic progress.</p>
+        <span class="portal-card-link orange">Sign In →</span>
+      </a>
+
+      <a href="{% url 'admin_login' %}" class="portal-entry-card">
+        <div class="portal-card-icon" aria-hidden="true">🏛️</div>
+        <h2>Admin Portal</h2>
+        <p>Manage students, attendance, grades, and post announcements school-wide.</p>
+        <span class="portal-card-link navy">Sign In →</span>
+      </a>
+    </div>
+  </main>
+
+  <footer class="welcome-footer">
+    © 2026 ChiChaCho Academy · Data Privacy Act compliant · All rights reserved
+  </footer>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'portal/base.html' %}
+{% block body %}
+<div class="portal-shell">
+  <aside class="sidebar {% block sidebar_theme %}{% endblock %}">
+    <div class="sidebar-header">
+      <span class="brand-badge brand-badge-sm">C</span>
+      <div>
+        <div class="sidebar-brand-name">ChiChaCho Academy</div>
+        <div class="sidebar-brand-role">{% block portal_role_label %}Student Portal{% endblock %}</div>
+      </div>
+    </div>
+
+    <div class="sidebar-user">
+      <span class="sidebar-avatar">{% block user_initials %}SR{% endblock %}</span>
+      <div>
+        <div class="sidebar-user-name">{% block user_name %}Sofia Reyes{% endblock %}</div>
+        <div class="sidebar-user-sub">{% block user_sub %}Grade 10 - Section A{% endblock %}</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      {% block sidebar_nav %}{% endblock %}
+    </nav>
+
+    <div class="sidebar-footer">
+      <a href="{% url 'portal_logout' %}" class="signout-btn">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        <span>Sign Out</span>
+      </a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    {% if messages %}
+      <div class="flash-stack">
+        {% for message in messages %}
+          <div class="flash-msg {{ message.tags }}">
+            <span>{{ message }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% block overlays %}{% endblock %}
+{% endblock %}

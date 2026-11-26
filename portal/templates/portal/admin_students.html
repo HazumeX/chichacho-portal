@@ -1,0 +1,84 @@
+{% extends 'portal/admin_base.html' %}
+{% block title %}Students — ChiChaCho Academy{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Students</h1>
+    <p class="page-subtitle">{{ total_enrolled }} enrolled students this school year</p>
+  </div>
+</div>
+
+<!-- Search & Status Filter Toolbar -->
+<form method="get" class="toolbar-row">
+  <div class="search-box">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" name="q" value="{{ q }}" placeholder="Search by name, ID, or section...">
+    <input type="hidden" name="status" value="{{ status_filter }}">
+  </div>
+
+  <div class="filter-pills">
+    {% for opt in status_options %}
+      <a href="?status={{ opt|urlencode }}{% if q %}&q={{ q|urlencode }}{% endif %}" class="filter-pill {% if status_filter == opt %}active{% endif %}">
+        {{ opt }}
+      </a>
+    {% endfor %}
+  </div>
+</form>
+
+<!-- Students Table -->
+<div class="table-card">
+  <table class="portal-table">
+    <thead>
+      <tr>
+        <th>Student</th>
+        <th>Grade / Section</th>
+        <th class="text-center">GPA</th>
+        <th class="text-center">Attendance</th>
+        <th class="text-center">Status</th>
+        <th class="text-center">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in students %}
+        <tr>
+          <td>
+            <div class="student-cell">
+              <span class="avatar-circle">{{ s.initials }}</span>
+              <div>
+                <div class="student-name">{{ s.full_name }}</div>
+                <div class="student-sub">{{ s.student_id }}</div>
+              </div>
+            </div>
+          </td>
+          <td style="color:#527290;font-weight:600;">{{ s.section }}</td>
+          <td class="text-center {{ s.gpa_color_class }}">{{ s.gpa }}%</td>
+          <td class="text-center {{ s.attendance_color_class }}">{{ s.attendance_rate }}%</td>
+          <td class="text-center">
+            {% if s.status == 'Active' %}
+              <span class="badge badge-active">Active</span>
+            {% elif s.status == 'Probation' %}
+              <span class="badge badge-probation">Probation</span>
+            {% else %}
+              <span class="badge badge-at-risk">At Risk</span>
+            {% endif %}
+          </td>
+          <td class="text-center">
+            <button type="button" class="btn btn-outline btn-sm" onclick="openStudentDrawer({{ s.pk }})">View</button>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="6" class="text-center" style="color:#64748b;padding:30px;">
+            No students match your filter criteria.
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block overlays %}
+  {% include 'portal/partials/student_drawer.html' %}
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends 'portal/admin_base.html' %}
+{% block title %}Admin Dashboard — ChiChaCho Academy{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Admin Dashboard</h1>
+    <p class="page-subtitle">Welcome back, {{ request.user.last_name|default:"Rivera" }}. Here is today's overview.</p>
+  </div>
+</div>
+
+<!-- 2x2 KPI Cards -->
+<div class="kpi-grid-2">
+  <div class="kpi-card">
+    <div class="kpi-icon orange">👥</div>
+    <div>
+      <div class="kpi-label">Total Students</div>
+      <div class="kpi-value">{{ total_students }}</div>
+      <div class="kpi-sub">SY 2026–2027 enrolled</div>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon green">✅</div>
+    <div>
+      <div class="kpi-label">Active Students</div>
+      <div class="kpi-value">{{ active_count }}</div>
+      <div class="kpi-sub">of {{ total_students }} tracked</div>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon blue">📊</div>
+    <div>
+      <div class="kpi-label">Avg Attendance</div>
+      <div class="kpi-value">{{ avg_attendance }}%</div>
+      <div class="kpi-sub">This week</div>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon amber">⚠️</div>
+    <div>
+      <div class="kpi-label">At Risk</div>
+      <div class="kpi-value">{{ at_risk_count }}</div>
+      <div class="kpi-sub">Need attention</div>
+    </div>
+  </div>
+</div>
+
+<!-- Student Status Overview -->
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Student Status Overview</h2>
+    <a href="{% url 'admin_students' %}" class="card-meta-text link-navy">View all {{ total_students }} →</a>
+  </div>
+  <div>
+    {% for s in students %}
+      <div class="status-overview-row" onclick="openStudentDrawer({{ s.pk }})">
+        <div class="student-cell">
+          <span class="avatar-circle">{{ s.initials }}</span>
+          <div>
+            <div class="student-name">{{ s.full_name }}</div>
+            <div class="student-sub">{{ s.section }}</div>
+          </div>
+        </div>
+        <div class="status-overview-right">
+          <div class="gpa-mini">
+            <div class="{{ s.gpa_color_class }}">{{ s.gpa }}%</div>
+            <div class="gpa-mini-sub">GPA</div>
+          </div>
+          {% if s.status == 'Active' %}
+            <span class="badge badge-active">Active</span>
+          {% elif s.status == 'Probation' %}
+            <span class="badge badge-probation">Probation</span>
+          {% else %}
+            <span class="badge badge-at-risk">At Risk</span>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Grade Submission Status -->
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Grade Submission Status</h2>
+    <span class="card-meta-pill">{{ submitted_subjects }} / {{ subjects|length }} Submitted</span>
+  </div>
+  <div>
+    {% for subj in subjects %}
+      <div class="submission-row">
+        <div>
+          <span class="dot {% if subj.status == 'Submitted' %}dot-green{% else %}dot-orange{% endif %}"></span>
+          <span style="font-weight:600;color:#1a3a5c;">{{ subj.name }}</span>
+          <span style="color:#64748b;font-size:12px;margin-left:6px;">({{ subj.teacher }})</span>
+        </div>
+        {% if subj.status == 'Submitted' %}
+          <span class="score-green" style="font-size:12.5px;">Done</span>
+        {% else %}
+          <span class="score-orange" style="font-size:12.5px;">Pending</span>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Quick Stats</h2>
+    <span class="card-meta-text">School Year 2026–2027</span>
+  </div>
+  <div class="quick-stats-grid">
+    <div class="quick-stat-box">
+      <div class="quick-stat-num score-blue">{{ avg_gpa }}%</div>
+      <div class="quick-stat-lbl">School Avg GPA</div>
+    </div>
+    <div class="quick-stat-box">
+      <div class="quick-stat-num">{{ subjects|length }}</div>
+      <div class="quick-stat-lbl">Tracked Subjects</div>
+    </div>
+    <div class="quick-stat-box">
+      <div class="quick-stat-num score-orange">{{ announcements_count }}</div>
+      <div class="quick-stat-lbl">Active Announcements</div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block overlays %}
+  {% include 'portal/partials/student_drawer.html' %}
+{% endblock %}

@@ -1,0 +1,197 @@
+{% extends 'portal/admin_base.html' %}
+{% block title %}Grade Management — ChiChaCho Academy{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Grade Management</h1>
+    <p class="page-subtitle">Monitor subject averages and grade submission status</p>
+  </div>
+  <div class="page-actions">
+    <button type="button" class="btn btn-navy" onclick="openModal('addGradeModal')">+ Add Grade</button>
+    <a href="{% url 'admin_export_grades' %}" class="btn btn-orange">Export Report</a>
+  </div>
+</div>
+
+<!-- 3 Summary KPI Cards -->
+<div class="kpi-grid-3">
+  <div class="kpi-card">
+    <div class="kpi-icon orange">📚</div>
+    <div>
+      <div class="kpi-label">Subjects</div>
+      <div class="kpi-value">{{ total_subjects }}</div>
+      <div class="kpi-sub">This semester</div>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon green">✅</div>
+    <div>
+      <div class="kpi-label">Submitted</div>
+      <div class="kpi-value">{{ submitted_count }}</div>
+      <div class="kpi-sub">of {{ total_subjects }} subjects</div>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon amber">⏳</div>
+    <div>
+      <div class="kpi-label">Pending</div>
+      <div class="kpi-value">{{ pending_count }}</div>
+      <div class="kpi-sub">Need submission</div>
+    </div>
+  </div>
+</div>
+
+<!-- Subjects Table -->
+<div class="table-card">
+  <table class="portal-table">
+    <thead>
+      <tr>
+        <th>Subject</th>
+        <th>Teacher</th>
+        <th>Sections</th>
+        <th class="text-center">Class Avg</th>
+        <th class="text-center">Status</th>
+        <th class="text-center">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for subj in subjects %}
+        <tr>
+          <td style="font-weight:700;color:#1a3a5c;">{{ subj.name }}</td>
+          <td style="color:#527290;">{{ subj.teacher }}</td>
+          <td>
+            {% for sec in subj.section_list %}
+              <span class="section-pill">{{ sec }}</span>
+            {% endfor %}
+          </td>
+          <td class="text-center {{ subj.avg_color_class }}">{{ subj.class_average }}%</td>
+          <td class="text-center">
+            <form method="post" action="{% url 'admin_toggle_subject_status' subj.pk %}" style="display:inline;">
+              {% csrf_token %}
+              <button type="submit" class="badge {% if subj.status == 'Submitted' %}badge-submitted{% else %}badge-pending{% endif %}" style="border:none;cursor:pointer;" title="Click to toggle Submitted/Pending">
+                {{ subj.status }}
+              </button>
+            </form>
+          </td>
+          <td class="text-center">
+            <button type="button" class="btn btn-outline btn-sm" onclick="openSubjectDrawer({{ subj.pk }})">View</button>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="6" class="text-center" style="color:#64748b;padding:28px;">No subjects found.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block overlays %}
+<!-- Add Grade Modal -->
+<div id="addGradeModal" class="modal-dialog" role="dialog" aria-modal="true" aria-label="Add Grade">
+  <div class="modal-header">
+    <div>
+      <h3>Add Grade</h3>
+      <p>Enter subject grade details</p>
+    </div>
+    <button type="button" class="drawer-close-x" onclick="closeAllOverlays()" aria-label="Close">×</button>
+  </div>
+
+  <form method="post" action="{% url 'admin_add_grade' %}" class="modal-body">
+    {% csrf_token %}
+    <div class="form-group">
+      <label class="form-label" for="id_subject_name">Subject <span class="req">*</span></label>
+      <input id="id_subject_name" name="subject_name" type="text" class="form-control" placeholder="e.g. Biology" required>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="id_teacher">Teacher <span class="req">*</span></label>
+      <input id="id_teacher" name="teacher" type="text" class="form-control" placeholder="e.g. Mr. Santos" required>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Sections <span class="req">*</span></label>
+      <div class="section-toggle-group">
+        {% for sec in all_sections %}
+          <label class="section-toggle-pill">
+            <input type="checkbox" name="sections" value="{{ sec }}" {% if sec == '10-A' %}checked{% endif %}>
+            <span>{{ sec }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="form-row-2">
+      <div class="form-group">
+        <label class="form-label" for="id_class_avg">Class Avg (%) <span class="req">*</span></label>
+        <input id="id_class_avg" name="class_avg" type="number" min="50" max="100" class="form-control" placeholder="e.g. 85" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="id_status">Status</label>
+        <select id="id_status" name="status" class="form-control">
+          <option value="Pending">Pending</option>
+          <option value="Submitted">Submitted</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="modal-footer-btns">
+      <button type="button" class="btn btn-sky" onclick="closeAllOverlays()">Cancel</button>
+      <button type="submit" class="btn btn-orange">Add Grade</button>
+    </div>
+  </form>
+</div>
+
+<!-- Subject Detail Slide-Over Drawer -->
+<aside id="subjectDrawer" class="slide-drawer" role="dialog" aria-modal="true" aria-label="Subject Grades">
+  <div class="drawer-header">
+    <div>
+      <div id="subName" class="drawer-title">Mathematics</div>
+      <div id="subMeta" class="drawer-sub">Mr. Reyes · 10-A, 10-B, 11-A</div>
+    </div>
+    <button type="button" class="drawer-close-x" onclick="closeAllOverlays()" aria-label="Close">×</button>
+  </div>
+
+  <div class="drawer-body">
+    <div class="drawer-kpi-grid">
+      <div class="drawer-kpi">
+        <div id="subAvg" class="drawer-kpi-val score-blue">—</div>
+        <div class="drawer-kpi-lbl">Class Avg</div>
+      </div>
+      <div class="drawer-kpi">
+        <div id="subHighest" class="drawer-kpi-val score-green">—</div>
+        <div class="drawer-kpi-lbl">Highest</div>
+      </div>
+      <div class="drawer-kpi">
+        <div id="subLowest" class="drawer-kpi-val score-orange">—</div>
+        <div class="drawer-kpi-lbl">Lowest</div>
+      </div>
+      <div class="drawer-kpi">
+        <div id="subCount" class="drawer-kpi-val">—</div>
+        <div class="drawer-kpi-lbl">Students</div>
+      </div>
+    </div>
+
+    <div id="subSectionPills" class="filter-pills" style="margin-bottom:16px;"></div>
+
+    <table class="drawer-inner-table">
+      <thead>
+        <tr>
+          <th>Student Name</th>
+          <th>Section</th>
+          <th>Score</th>
+          <th>Grade</th>
+        </tr>
+      </thead>
+      <tbody id="subRowsBody"></tbody>
+    </table>
+  </div>
+
+  <div class="drawer-footer">
+    <button type="button" class="btn btn-sky btn-block" onclick="closeAllOverlays()">Close</button>
+  </div>
+</aside>
+{% endblock %}

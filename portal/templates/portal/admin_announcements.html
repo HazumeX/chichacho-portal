@@ -1,0 +1,118 @@
+{% extends 'portal/admin_base.html' %}
+{% block title %}Announcements — ChiChaCho Academy{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Announcements</h1>
+    <p class="page-subtitle">{{ announcements|length }} posted this month</p>
+  </div>
+  <div class="page-actions">
+    <button type="button" class="btn btn-orange" onclick="openModal('newAnnouncementModal')">+ New Announcement</button>
+  </div>
+</div>
+
+<div class="announcements-split">
+  <div class="announcement-list">
+    {% for ann in announcements %}
+      <div
+        class="announcement-card {% if selected and selected.id == ann.id %}active{% endif %}"
+        onclick="selectAnnouncement(this)"
+        data-id="{{ ann.id }}"
+        data-title="{{ ann.title }}"
+        data-category="{{ ann.category }}"
+        data-urgent="{% if ann.is_urgent %}true{% else %}false{% endif %}"
+        data-date="{{ ann.posted_date|date:'M d, Y' }}"
+        data-author="{{ ann.author }}"
+        data-body="{{ ann.body }}"
+      >
+        <div class="announcement-tags">
+          {% if ann.is_urgent %}<span class="urgent-dot"></span>{% endif %}
+          <span class="badge badge-{{ ann.category|lower }}">{{ ann.category }}</span>
+          {% if ann.is_urgent %}<span class="badge badge-urgent">Urgent</span>{% endif %}
+        </div>
+        <div class="announcement-card-title">{{ ann.title }}</div>
+        <div class="announcement-card-date">{{ ann.posted_date|date:"M d, Y" }}</div>
+      </div>
+    {% empty %}
+      <div class="card" style="text-align:center;color:#64748b;">No announcements yet. Click "+ New Announcement" to publish one.</div>
+    {% endfor %}
+  </div>
+
+  <div class="reading-pane">
+    <div id="readingEmpty" class="reading-pane-empty" {% if selected %}style="display:none;"{% endif %}>
+      <div class="reading-pane-empty-icon">📢</div>
+      <div style="font-size:16px;font-weight:700;color:#1a3a5c;">Select an announcement</div>
+      <div style="font-size:13px;margin-top:4px;">Click any item on the left to read it here</div>
+    </div>
+
+    <div id="readingContent" {% if not selected %}style="display:none;"{% endif %}>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <div id="rpTags" class="announcement-tags" style="margin-bottom:0;">
+          {% if selected %}
+            <span class="badge badge-{{ selected.category|lower }}">{{ selected.category }}</span>
+            {% if selected.is_urgent %}<span class="badge badge-urgent">Urgent</span>{% endif %}
+          {% endif %}
+        </div>
+        <form id="rpDeleteForm" method="post" action="{% if selected %}{% url 'admin_delete_announcement' selected.id %}{% endif %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger-outline btn-sm">Delete</button>
+        </form>
+      </div>
+      <h2 id="rpTitle" class="reading-pane-title">{% if selected %}{{ selected.title }}{% endif %}</h2>
+      <div id="rpMeta" class="reading-pane-meta">
+        {% if selected %}Posted on {{ selected.posted_date|date:"M d, Y" }} by {{ selected.author }}{% endif %}
+      </div>
+      <div id="rpBody" class="reading-pane-body">{% if selected %}{{ selected.body }}{% endif %}</div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block overlays %}
+<!-- New Announcement Modal -->
+<div id="newAnnouncementModal" class="modal-dialog" role="dialog" aria-modal="true" aria-label="New Announcement">
+  <div class="modal-header">
+    <div>
+      <h3>New Announcement</h3>
+      <p>Publish a school-wide update for students and faculty</p>
+    </div>
+    <button type="button" class="drawer-close-x" onclick="closeAllOverlays()" aria-label="Close">×</button>
+  </div>
+
+  <form method="post" action="{% url 'admin_create_announcement' %}" class="modal-body">
+    {% csrf_token %}
+    <div class="form-group">
+      <label class="form-label" for="id_ann_title">Headline <span class="req">*</span></label>
+      <input id="id_ann_title" name="title" type="text" class="form-control" placeholder="e.g. Quarterly Parent-Teacher Conference" required>
+    </div>
+
+    <div class="form-row-2">
+      <div class="form-group">
+        <label class="form-label" for="id_ann_category">Category</label>
+        <select id="id_ann_category" name="category" class="form-control">
+          {% for cat in categories %}
+            <option value="{{ cat }}">{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group" style="display:flex;align-items:flex-end;padding-bottom:8px;">
+        <label class="checkbox-label">
+          <input type="checkbox" name="is_urgent">
+          <span style="font-weight:700;color:#ea580c;">Mark as Urgent</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="id_ann_body">Announcement Details <span class="req">*</span></label>
+      <textarea id="id_ann_body" name="body" rows="5" class="form-control" placeholder="Write the full announcement message..." required></textarea>
+    </div>
+
+    <div class="modal-footer-btns">
+      <button type="button" class="btn btn-sky" onclick="closeAllOverlays()">Cancel</button>
+      <button type="submit" class="btn btn-orange">Publish</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

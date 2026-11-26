@@ -1,0 +1,66 @@
+<!-- Student Detail Slide-Over Drawer -->
+<aside id="studentDrawer" class="slide-drawer" role="dialog" aria-modal="true" aria-label="Student Details">
+  <div class="drawer-header">
+    <div class="drawer-header-left">
+      <span id="sdInitials" class="drawer-avatar">SR</span>
+      <div>
+        <div id="sdName" class="drawer-title">Sofia Reyes</div>
+        <div id="sdMeta" class="drawer-sub">2024-0001 · Section 10-A</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span id="sdStatusBadge" class="badge badge-active">Active</span>
+      <button type="button" class="drawer-close-x" onclick="closeAllOverlays()" aria-label="Close">×</button>
+    </div>
+  </div>
+
+  <div class="drawer-body">
+    <div class="drawer-kpi-grid">
+      <div class="drawer-kpi">
+        <div id="sdGpa" class="drawer-kpi-val score-green">—</div>
+        <div class="drawer-kpi-lbl">GPA</div>
+      </div>
+      <div class="drawer-kpi">
+        <div id="sdAttendance" class="drawer-kpi-val score-green">—</div>
+        <div class="drawer-kpi-lbl">Attendance</div>
+      </div>
+      <div class="drawer-kpi">
+        <div id="sdSubjects" class="drawer-kpi-val">—</div>
+        <div class="drawer-kpi-lbl">Subjects</div>
+      </div>
+      <div class="drawer-kpi">
+        <div id="sdAvgScore" class="drawer-kpi-val score-green">—</div>
+        <div class="drawer-kpi-lbl">Avg Score</div>
+      </div>
+    </div>
+
+    <!-- Update Student Status Control -->
+    <form id="sdStatusForm" method="post" action="" style="display:flex;align-items:center;gap:10px;margin-bottom:20px;background:#ffffff;border:1px solid #dce5ee;border-radius:12px;padding:12px 14px;">
+      {% csrf_token %}
+      <label for="sdStatusSelect" style="font-size:12px;font-weight:700;color:#527290;white-space:nowrap;">Academic Status:</label>
+      <select id="sdStatusSelect" name="status" class="form-control" style="padding:7px 10px;font-size:13px;">
+        <option value="Active">Active</option>
+        <option value="Probation">Probation</option>
+        <option value="At Risk">At Risk</option>
+      </select>
+      <button type="submit" class="btn btn-navy btn-sm">Update</button>
+    </form>
+
+    <div class="drawer-section-label">Subject Grades</div>
+    <table class="drawer-inner-table">
+      <thead>
+        <tr>
+          <th>Subject</th>
+          <th>Score</th>
+          <th>Grade</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="sdGradesBody"></tbody>
+    </table>
+  </div>
+
+  <div class="drawer-footer">
+    <button type="button" class="btn btn-sky btn-block" onclick="closeAllOverlays()">Close</button>
+  </div>
+</aside>

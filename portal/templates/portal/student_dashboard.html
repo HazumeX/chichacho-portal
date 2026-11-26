@@ -1,0 +1,146 @@
+{% extends 'portal/student_base.html' %}
+{% block title %}Student Dashboard — ChiChaCho Academy{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Good morning, {{ student.user.first_name|default:student.full_name }}! 👋</h1>
+    <p class="page-subtitle">Tuesday, August 19, 2026 — Second Quarter</p>
+  </div>
+</div>
+
+<!-- 2x2 KPI Cards matching Figma -->
+<div class="kpi-grid-2">
+  <div class="kpi-card">
+    <div class="kpi-icon orange">🎯</div>
+    <div>
+      <div class="kpi-label">Current GPA</div>
+      <div class="kpi-value">{{ student.gpa }}%</div>
+      <div class="kpi-sub">2nd Quarter</div>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon blue">📚</div>
+    <div>
+      <div class="kpi-label">Subjects</div>
+      <div class="kpi-value">{{ student.subject_count }}</div>
+      <div class="kpi-sub">This semester</div>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon green">✅</div>
+    <div>
+      <div class="kpi-label">Attendance</div>
+      <div class="kpi-value">{{ student.attendance_rate }}%</div>
+      <div class="kpi-sub">This quarter</div>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon amber">🏅</div>
+    <div>
+      <div class="kpi-label">Class Rank</div>
+      <div class="kpi-value">#{{ student.class_rank }}</div>
+      <div class="kpi-sub">of {{ total_classmates }} students</div>
+    </div>
+  </div>
+</div>
+
+<!-- Grade Overview -->
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Grade Overview</h2>
+    <span class="card-meta-pill">Q1–Q4</span>
+  </div>
+  <div class="progress-list">
+    {% for g in overview_grades %}
+      <div class="progress-row">
+        <span class="progress-label">{{ g.subject.name }}</span>
+        <div class="progress-track">
+          <div class="progress-fill" style="width: {{ g.average }}%;"></div>
+        </div>
+        <span class="progress-score {{ g.avg_color }}">{{ g.average }}</span>
+      </div>
+    {% empty %}
+      <p style="color:#64748b;">No grades available yet.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Today's Schedule -->
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Today's Schedule</h2>
+    <a href="{% url 'student_schedule' %}" class="link-orange" style="font-size:12.5px;">Full Schedule →</a>
+  </div>
+  <div class="schedule-list">
+    {% for item in today_schedule %}
+      <div class="schedule-pill-row {% if item.is_current %}current{% endif %}">
+        <div>
+          <div class="schedule-pill-time">
+            {{ item.time_range }}{% if item.is_current %} · Now{% endif %}
+          </div>
+          <div class="schedule-pill-subject">{{ item.subject_name }}</div>
+        </div>
+        <span class="room-badge">{{ item.room }}</span>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Latest Announcements -->
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Latest Announcements</h2>
+    <a href="{% url 'student_announcements' %}" class="link-orange" style="font-size:12.5px;">View All →</a>
+  </div>
+  <div class="schedule-list">
+    {% for ann in latest_announcements %}
+      <a href="{% url 'student_announcements' %}?selected={{ ann.id }}" class="status-overview-row">
+        <div>
+          <div class="announcement-tags" style="margin-bottom:4px;">
+            {% if ann.is_urgent %}<span class="urgent-dot"></span>{% endif %}
+            <span class="badge badge-{{ ann.category|lower }}">{{ ann.category }}</span>
+            {% if ann.is_urgent %}<span class="badge badge-urgent">Urgent</span>{% endif %}
+          </div>
+          <div class="student-name">{{ ann.title }}</div>
+          <div class="student-sub">{{ ann.posted_date|date:"M d, Y" }}</div>
+        </div>
+        <span class="link-navy" style="font-size:12.5px;">Read →</span>
+      </a>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Performance Breakdown -->
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Performance Breakdown</h2>
+    <a href="{% url 'student_grades' %}" class="link-navy" style="font-size:12.5px;">Detailed Report →</a>
+  </div>
+  <div class="quick-stats-grid">
+    <div class="quick-stat-box">
+      <div class="quick-stat-num score-green">
+        {% if highest_subject %}{{ highest_subject.average }}%{% else %}—{% endif %}
+      </div>
+      <div class="quick-stat-lbl">
+        Highest: {% if highest_subject %}{{ highest_subject.subject.name }}{% else %}N/A{% endif %}
+      </div>
+    </div>
+    <div class="quick-stat-box">
+      <div class="quick-stat-num score-blue">
+        {% if lowest_subject %}{{ lowest_subject.average }}%{% else %}—{% endif %}
+      </div>
+      <div class="quick-stat-lbl">
+        Focus Area: {% if lowest_subject %}{{ lowest_subject.subject.name }}{% else %}N/A{% endif %}
+      </div>
+    </div>
+    <div class="quick-stat-box">
+      <div class="quick-stat-num">{{ passing_count }} / {{ student.subject_count }}</div>
+      <div class="quick-stat-lbl">Subjects Passing</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

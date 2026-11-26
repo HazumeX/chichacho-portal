@@ -1,0 +1,65 @@
+{% extends 'portal/student_base.html' %}
+{% block title %}Class Schedule — ChiChaCho Academy{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Class Schedule</h1>
+    <p class="page-subtitle">School Year 2026–2027 · Second Quarter</p>
+  </div>
+</div>
+
+<!-- Day Tabs (Monday through Friday) -->
+<div class="day-tabs">
+  {% for day in days %}
+    <a href="?day={{ day }}" class="day-tab {% if selected_day == day %}active{% endif %}">{{ day }}</a>
+  {% endfor %}
+</div>
+
+<!-- Schedule Card -->
+<div class="schedule-card">
+  <div class="schedule-card-head">{{ selected_day }}</div>
+  {% for item in items %}
+    <div class="schedule-table-row {% if item.is_current %}current{% endif %}">
+      <div class="schedule-time-col">
+        {{ item.time_range }}
+        {% if item.is_current %}<span class="now-tag">Now</span>{% endif %}
+      </div>
+      <div class="schedule-subject-col">
+        <div class="schedule-subject-title">{{ item.subject_name }}</div>
+        <div class="schedule-subject-teacher">{{ item.teacher }}</div>
+      </div>
+      <div>
+        <span class="room-badge">{{ item.room }}</span>
+      </div>
+    </div>
+  {% empty %}
+    <div style="padding:28px;text-align:center;color:#64748b;">No classes scheduled for {{ selected_day }}.</div>
+  {% endfor %}
+</div>
+
+<!-- Schedule Summary Cards -->
+<div class="kpi-grid-3" style="justify-content:center;">
+  <div class="kpi-card">
+    <div class="kpi-icon blue">📖</div>
+    <div>
+      <div class="kpi-label">Subjects Per Day</div>
+      <div class="kpi-value">{{ subjects_per_day }}</div>
+    </div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-icon" style="background:#fef2f2;">⏰</div>
+    <div>
+      <div class="kpi-label">School Hours</div>
+      <div class="kpi-value">{{ school_hours }}</div>
+    </div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-icon amber">☕</div>
+    <div>
+      <div class="kpi-label">Break Time</div>
+      <div class="kpi-value">{{ break_count }}</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends 'portal/student_base.html' %}
+{% block title %}Announcements — ChiChaCho Academy{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Announcements</h1>
+    <p class="page-subtitle">{{ announcements|length }} posted this month</p>
+  </div>
+</div>
+
+<div class="announcements-split">
+  <div class="announcement-list">
+    {% for ann in announcements %}
+      <div
+        class="announcement-card {% if selected and selected.id == ann.id %}active{% endif %}"
+        onclick="selectAnnouncement(this)"
+        data-id="{{ ann.id }}"
+        data-title="{{ ann.title }}"
+        data-category="{{ ann.category }}"
+        data-urgent="{% if ann.is_urgent %}true{% else %}false{% endif %}"
+        data-date="{{ ann.posted_date|date:'M d, Y' }}"
+        data-author="{{ ann.author }}"
+        data-body="{{ ann.body }}"
+      >
+        <div class="announcement-tags">
+          {% if ann.is_urgent %}<span class="urgent-dot"></span>{% endif %}
+          <span class="badge badge-{{ ann.category|lower }}">{{ ann.category }}</span>
+          {% if ann.is_urgent %}<span class="badge badge-urgent">Urgent</span>{% endif %}
+        </div>
+        <div class="announcement-card-title">{{ ann.title }}</div>
+        <div class="announcement-card-date">{{ ann.posted_date|date:"M d, Y" }}</div>
+      </div>
+    {% empty %}
+      <div class="card" style="text-align:center;color:#64748b;">No announcements yet.</div>
+    {% endfor %}
+  </div>
+
+  <div class="reading-pane">
+    <div id="readingEmpty" class="reading-pane-empty" {% if selected %}style="display:none;"{% endif %}>
+      <div class="reading-pane-empty-icon">📢</div>
+      <div style="font-size:16px;font-weight:700;color:#1a3a5c;">Select an announcement</div>
+      <div style="font-size:13px;margin-top:4px;">Click any item on the left to read it here</div>
+    </div>
+
+    <div id="readingContent" {% if not selected %}style="display:none;"{% endif %}>
+      <div id="rpTags" class="announcement-tags">
+        {% if selected %}
+          <span class="badge badge-{{ selected.category|lower }}">{{ selected.category }}</span>
+          {% if selected.is_urgent %}<span class="badge badge-urgent">Urgent</span>{% endif %}
+        {% endif %}
+      </div>
+      <h2 id="rpTitle" class="reading-pane-title">{% if selected %}{{ selected.title }}{% endif %}</h2>
+      <div id="rpMeta" class="reading-pane-meta">
+        {% if selected %}Posted on {{ selected.posted_date|date:"M d, Y" }} by {{ selected.author }}{% endif %}
+      </div>
+      <div id="rpBody" class="reading-pane-body">{% if selected %}{{ selected.body }}{% endif %}</div>
+    </div>
+  </div>
+</div>
+{% endblock %}
